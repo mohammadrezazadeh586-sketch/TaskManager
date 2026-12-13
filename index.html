@@ -4,22 +4,47 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>مدیریت کارهای روزانه</title>
+
+    <title>مدیریت کارهای روزانه | TaskManager</title>
+
     <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
 
     <div class="container">
+
         <h1>مدیریت کارهای روزانه</h1>
 
+        <!-- افزودن کار جدید -->
         <div class="input-group">
-            <input id="taskInput" type="text" placeholder="کار جدید را بنویسید">
-            <button onclick="addTask()">افزودن</button>
+            <input
+                id="taskInput"
+                type="text"
+                placeholder="کار جدید را بنویسید..."
+            >
+
+            <button onclick="addTask()">
+                افزودن
+            </button>
         </div>
 
+        <!-- جست‌وجوی کارها -->
+        <div class="search-group">
+            <input
+                id="searchInput"
+                type="text"
+                placeholder="جست‌وجو در کارها..."
+                oninput="searchTasks()"
+            >
+        </div>
+
+        <!-- فهرست کارها -->
         <ul id="taskList"></ul>
+
     </div>
 
     <script src="script.js"></script>
+
 </body>
 </html>

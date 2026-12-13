@@ -1,10 +1,13 @@
 
-const taskInput = document.getElementById("taskInput");
-const addButton = document.getElementById("addButton");
-const taskList = document.getElementById("taskList");
+// دریافت کارهای ذخیره‌شده از مرورگر
+let tasks = [];
 
-// دریافت کارهای ذخیره‌شده
-let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+try {
+    const savedTasks = JSON.parse(localStorage.getItem("tasks"));
+    tasks = Array.isArray(savedTasks) ? savedTasks : [];
+} catch (error) {
+    console.error("خطا در خواندن کارهای ذخیره‌شده:", error);
+}
 
 // ذخیره کارها در مرورگر
 function saveTasks() {
@@ -13,47 +16,85 @@ function saveTasks() {
 
 // نمایش کارها
 function renderTasks() {
+    const taskList = document.getElementById("taskList");
+    const searchInput = document.getElementById("searchInput");
+
+    const searchText = searchInput.value.trim().toLowerCase();
+
     taskList.innerHTML = "";
 
-    tasks.forEach((task, index) => {
-        const li = document.createElement("li");
+    // فیلتر کردن کارها بر اساس متن جست‌وجو
+    const filteredTasks = tasks
+        .map((task, index) => ({ task, index }))
+        .filter(item =>
+            item.task.text.toLowerCase().includes(searchText)
+        );
 
-        const span = document.createElement("span");
-        span.textContent = task.text;
+    // بررسی خالی بودن فهرست
+    if (filteredTasks.length === 0) {
+        const message = document.createElement("li");
+
+        message.textContent = searchText
+            ? "موردی پیدا نشد!"
+            : "هنوز کاری اضافه نشده است.";
+
+        taskList.appendChild(message);
+        return;
+    }
+
+    // ساخت و نمایش هر کار
+    filteredTasks.forEach(({ task, index }) => {
+        const li = document.createElement("li");
+        li.className = "task-item";
 
         if (task.completed) {
-            span.classList.add("completed");
+            li.classList.add("completed");
         }
 
-        // تغییر وضعیت کار
-        span.addEventListener("click", function () {
+        // متن کار
+        const taskText = document.createElement("span");
+        taskText.textContent = task.text;
+
+        // دکمه انجام کار
+        const completeButton = document.createElement("button");
+        completeButton.textContent = task.completed
+            ? "بازگردانی"
+            : "انجام شد";
+
+        completeButton.type = "button";
+
+        completeButton.addEventListener("click", () => {
             tasks[index].completed = !tasks[index].completed;
             saveTasks();
             renderTasks();
         });
 
-        // دکمه حذف
+        // دکمه حذف کار
         const deleteButton = document.createElement("button");
         deleteButton.textContent = "حذف";
+        deleteButton.type = "button";
 
-        deleteButton.addEventListener("click", function () {
+        deleteButton.addEventListener("click", () => {
             tasks.splice(index, 1);
             saveTasks();
             renderTasks();
         });
 
-        li.appendChild(span);
+        li.appendChild(taskText);
+        li.appendChild(completeButton);
         li.appendChild(deleteButton);
+
         taskList.appendChild(li);
     });
 }
 
 // افزودن کار جدید
 function addTask() {
+    const taskInput = document.getElementById("taskInput");
     const taskText = taskInput.value.trim();
 
     if (taskText === "") {
-        alert("لطفاً نام کار را وارد کنید");
+        alert("لطفاً عنوان کار را وارد کنید.");
         return;
     }
 
@@ -63,13 +104,23 @@ function addTask() {
     });
 
     saveTasks();
-    renderTasks();
 
     taskInput.value = "";
+
+    renderTasks();
 }
 
-// اتصال دکمه افزودن
-addButton.addEventListener("click", addTask);
+// جست‌وجوی کارها
+function searchTasks() {
+    renderTasks();
+}
 
-// نمایش اولیه کارها
+// افزودن کار با کلید Enter
+document.getElementById("taskInput").addEventListener("keydown", event => {
+    if (event.key === "Enter") {
+        addTask();
+    }
+});
+
+// نمایش اولیه کارها هنگام باز شدن صفحه
 renderTasks();
