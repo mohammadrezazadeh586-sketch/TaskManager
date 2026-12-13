@@ -1,31 +1,38 @@
 
-function addTask() {
-    const input = document.getElementById("taskInput");
-    const text = input.value.trim();
+const taskInput = document.getElementById("taskInput");
+const addButton = document.getElementById("addButton");
+const taskList = document.getElementById("taskList");
 
-    if (text === "") {
-        alert("لطفاً یک کار وارد کنید");
+// افزودن کار جدید
+function addTask() {
+    const taskText = taskInput.value.trim();
+
+    if (taskText === "") {
+        alert("لطفاً نام کار را وارد کنید");
         return;
     }
 
     const li = document.createElement("li");
 
-    const task = document.createElement("span");
-    task.textContent = text;
+    // متن کار
+    const span = document.createElement("span");
+    span.textContent = taskText;
 
-    task.onclick = function () {
-        task.classList.toggle("done");
-    };
+    // دکمه حذف
+    const deleteButton = document.createElement("button");
+    deleteButton.textContent = "حذف";
 
-    const remove = document.createElement("button");
-    remove.textContent = "حذف";
-
-    remove.onclick = function () {
+    deleteButton.addEventListener("click", function () {
         li.remove();
-    };
+    });
 
-    li.append(task, remove);
-    document.getElementById("taskList").appendChild(li);
+    li.appendChild(span);
+    li.appendChild(deleteButton);
 
-    input.value = "";
+    taskList.appendChild(li);
+
+    taskInput.value = "";
 }
+
+// اتصال دکمه افزودن
+addButton.addEventListener("click", addTask);
